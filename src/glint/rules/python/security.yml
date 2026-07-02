@@ -1,0 +1,80 @@
+rules:
+  - id: glint.python.eval
+    languages: [python]
+    severity: ERROR
+    message: "Dynamic code execution can run attacker-controlled Python."
+    metadata:
+      glint:
+        kind: issue
+        suggestion: "Replace eval or exec with a constrained parser or explicit dispatch table."
+      category: security
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+
+  - id: glint.python.os-system
+    languages: [python]
+    severity: ERROR
+    message: "os.system executes shell commands and is easy to misuse with dynamic input."
+    metadata:
+      glint:
+        kind: issue
+        suggestion: "Use subprocess.run with an argument list, shell=False, and explicit error handling."
+      category: security
+    pattern: os.system(...)
+
+  - id: glint.python.subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: "subprocess with shell=True can introduce command injection."
+    metadata:
+      glint:
+        kind: issue
+        suggestion: "Pass a list of arguments with shell=False and avoid string command construction."
+      category: security
+    patterns:
+      - pattern-either:
+          - pattern: subprocess.run(..., shell=True, ...)
+          - pattern: subprocess.call(..., shell=True, ...)
+          - pattern: subprocess.Popen(..., shell=True, ...)
+
+  - id: glint.python.pickle-loads
+    languages: [python]
+    severity: ERROR
+    message: "pickle.loads can execute code while deserializing untrusted data."
+    metadata:
+      glint:
+        kind: issue
+        suggestion: "Use a safe data format such as JSON for untrusted input."
+      category: security
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+
+  - id: glint.python.yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: "yaml.load without SafeLoader can construct unsafe Python objects."
+    metadata:
+      glint:
+        kind: issue
+        suggestion: "Use yaml.safe_load or pass SafeLoader explicitly."
+      category: security
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=SafeLoader, ...)
+
+  - id: glint.python.sql-fstring
+    languages: [python]
+    severity: WARNING
+    message: "SQL built with an f-string may allow injection."
+    metadata:
+      glint:
+        kind: suspicious
+        suggestion: "Use parameterized queries instead of formatting values into SQL strings."
+      category: security
+    patterns:
+      - pattern-either:
+          - pattern: $DB.execute(f"...")
+          - pattern: $CURSOR.execute(f"...")

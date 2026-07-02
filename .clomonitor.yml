@@ -1,0 +1,11 @@
+exemptions:
+  - check: artifacthub_badge
+    reason: "Glint is distributed as a PyPI package, not as an Artifact Hub package."
+  - check: openssf_badge
+    reason: "The project is new and has not applied for an OpenSSF Best Practices badge yet."
+  - check: license_scanning
+    reason: "The project is a small Python CLI and does not currently publish third-party license scanning results."
+  - check: sbom
+    reason: "The first release does not publish an SBOM artifact yet."
+  - check: signed_releases
+    reason: "The first release uses PyPI distribution artifacts and does not publish signed GitHub release assets yet."

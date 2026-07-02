@@ -1,0 +1,54 @@
+header:
+  schema-version: "2.2.0"
+  last-updated: "2026-07-02"
+  last-reviewed: "2026-07-02"
+  url: "https://github.com/370025263/glint/raw/main/security-insights.yml"
+  comment: "Single-repository Security Insights manifest for Glint."
+
+project:
+  name: "Glint"
+  administrators:
+    - name: "370025263"
+      email: "370025263@qq.com"
+      primary: true
+  repositories:
+    - name: "glint"
+      url: "https://github.com/370025263/glint"
+  vulnerability-reporting:
+    reports-accepted: true
+    contact:
+      name: "370025263"
+      email: "370025263@qq.com"
+      primary: true
+    policy: "https://github.com/370025263/glint/blob/main/SECURITY.md"
+
+repository:
+  url: "https://github.com/370025263/glint"
+  status: "active"
+  bug-fixes-only: false
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  core-team:
+    - name: "370025263"
+      email: "370025263@qq.com"
+      primary: true
+  documentation:
+    security-policy: "https://github.com/370025263/glint/blob/main/SECURITY.md"
+    dependency-management-policy: "https://github.com/370025263/glint/blob/main/CONTRIBUTING.md"
+    contributing-guide: "https://github.com/370025263/glint/blob/main/CONTRIBUTING.md"
+  license:
+    url: "https://github.com/370025263/glint/blob/main/LICENSE"
+    expression: "MIT"
+  distribution-points:
+    - uri: "https://pypi.org/project/glint-linter/"
+  security:
+    assessments:
+      self:
+        comment: "Glint wraps Semgrep and does not execute scanned project code."
+    tools:
+      - name: "Semgrep"
+        type: "SAST"
+        integration:
+          adhoc: true
+          ci: false
+        comment: "Glint packages Semgrep rules and runs Semgrep locally."

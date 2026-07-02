@@ -1,0 +1,96 @@
+rules:
+  - id: glint.python.mutable-default
+    languages: [python]
+    severity: ERROR
+    message: "Mutable default argument shares state across calls."
+    metadata:
+      glint:
+        kind: issue
+        suggestion: "Use None as the default and create a new list, dict, or set inside the function."
+      category: correctness
+    pattern-either:
+      - pattern: |
+          def $FUNC(..., $ARG=[], ...):
+              ...
+      - pattern: |
+          def $FUNC(..., $ARG={}, ...):
+              ...
+      - pattern: |
+          def $FUNC(..., $ARG=set(), ...):
+              ...
+
+  - id: glint.python.placeholder-pass
+    languages: [python]
+    severity: WARNING
+    message: "Function body appears to be a placeholder implementation."
+    metadata:
+      glint:
+        kind: suspicious
+        suggestion: "Replace the placeholder with behavior or mark the function as abstract/test-only intentionally."
+      category: placeholder
+    pattern-either:
+      - pattern: |
+          def $FUNC(...):
+              pass
+      - pattern: |
+          def $FUNC(...):
+              raise NotImplementedError
+
+  - id: glint.python.blanket-ignore
+    languages: [python]
+    severity: WARNING
+    message: "Broad suppression comment can hide unrelated issues."
+    metadata:
+      glint:
+        kind: suspicious
+        suggestion: "Use a narrow suppression code and add a reason for the exception."
+      category: maintainability
+    pattern-regex: "#\\s*(type:\\s*ignore|noqa|nosec)\\s*$"
+
+  - id: glint.python.finally-control-flow
+    languages: [python]
+    severity: ERROR
+    message: "Control flow in finally can suppress exceptions from the try block."
+    metadata:
+      glint:
+        kind: issue
+        suggestion: "Move return, break, or continue outside the finally block so exceptions are preserved."
+      category: correctness
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          finally:
+              ...
+              return ...
+      - pattern: |
+          try:
+              ...
+          finally:
+              ...
+              break
+      - pattern: |
+          try:
+              ...
+          finally:
+              ...
+              continue
+
+  - id: glint.python.requests-no-timeout
+    languages: [python]
+    severity: ERROR
+    message: "HTTP request has no timeout and may hang indefinitely."
+    metadata:
+      glint:
+        kind: issue
+        suggestion: "Set an explicit timeout on network calls."
+      category: reliability
+    patterns:
+      - pattern-either:
+          - pattern: requests.get(...)
+          - pattern: requests.post(...)
+          - pattern: requests.put(...)
+          - pattern: requests.patch(...)
+          - pattern: requests.delete(...)
+          - pattern: requests.request(...)
+      - pattern-not: requests.$METHOD(..., timeout=$TIMEOUT, ...)
